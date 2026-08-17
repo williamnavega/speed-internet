@@ -1,0 +1,10 @@
+.codex/backups/
+.codex/private/
+.codex/access.local.md
+.codex/secrets.local.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx

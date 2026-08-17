@@ -1,0 +1,62 @@
+[
+  {
+    "Sample": 5,
+    "Clock": "*20:00:42.703 BRT Wed Jul 1 2026",
+    "Interface": "Port-channel3.406",
+    "Description": "LINK-IVI",
+    "TxLoad": 124,
+    "RxLoad": 31,
+    "TxGbps": 9.73,
+    "RxGbps": 2.43
+  },
+  {
+    "Sample": 5,
+    "Clock": "*20:00:42.703 BRT Wed Jul 1 2026",
+    "Interface": "TenGigabitEthernet0/2/0.806",
+    "Description": "Unir_Telecom",
+    "TxLoad": 29,
+    "RxLoad": 215,
+    "TxGbps": 1.14,
+    "RxGbps": 8.43
+  },
+  {
+    "Sample": 6,
+    "Clock": "*20:01:43.528 BRT Wed Jul 1 2026",
+    "Interface": "Port-channel3.406",
+    "Description": "LINK-IVI",
+    "TxLoad": 123,
+    "RxLoad": 31,
+    "TxGbps": 9.65,
+    "RxGbps": 2.43
+  },
+  {
+    "Sample": 6,
+    "Clock": "*20:01:43.528 BRT Wed Jul 1 2026",
+    "Interface": "TenGigabitEthernet0/2/0.806",
+    "Description": "Unir_Telecom",
+    "TxLoad": 29,
+    "RxLoad": 214,
+    "TxGbps": 1.14,
+    "RxGbps": 8.39
+  },
+  {
+    "Sample": 7,
+    "Clock": "*20:02:44.166 BRT Wed Jul 1 2026",
+    "Interface": "Port-channel3.406",
+    "Description": "LINK-IVI",
+    "TxLoad": 122,
+    "RxLoad": 31,
+    "TxGbps": 9.57,
+    "RxGbps": 2.43
+  },
+  {
+    "Sample": 7,
+    "Clock": "*20:02:44.166 BRT Wed Jul 1 2026",
+    "Interface": "TenGigabitEthernet0/2/0.806",
+    "Description": "Unir_Telecom",
+    "TxLoad": 28,
+    "RxLoad": 211,
+    "TxGbps": 1.1,
+    "RxGbps": 8.27
+  }
+]

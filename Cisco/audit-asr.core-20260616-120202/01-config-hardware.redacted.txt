@@ -1,0 +1,3478 @@
+﻿
+
+asr.core#terminal length 0
+asr.core#show running-config
+Building configuration...
+
+Current configuration : 42416 bytes
+!
+! Last configuration change at 17:57:33 BRT Fri Jun 12 2026 by Speedinternet
+!
+version 16.9
+no service pad
+service timestamps debug datetime msec
+no service timestamps log uptime
+service unsupported-transceiver
+platform qfp utilization monitor load 80
+no platform punt-keepalive disable-kernel-core
+platform hardware throughput level 36000000
+!
+hostname asr.core
+!
+boot-start-marker
+boot system flash bootflash:asr1002x-universalk9.16.09.08.SPA.bin
+boot-end-marker
+!
+!
+vrf definition Mgmt-intf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+no logging monitor
+enable password <REDACTED>
+!
+aaa new-model
+!
+!
+aaa group server radius sgp_speed
+ server-private 172.31.255.253 auth-port 1812 acct-port 1813 key <REDACTED>
+ ip radius source-interface Tunnel2021
+!
+aaa authentication login default local
+aaa authentication login ssh local
+aaa authentication enable default enable
+aaa authentication ppp default group radius local
+aaa authentication ppp sgp_speed group sgp_speed
+aaa authorization console
+aaa authorization config-commands
+aaa authorization exec default local 
+aaa authorization exec sgp_speed group sgp_speed 
+aaa authorization network default local group radius 
+aaa authorization network sgp_speed group sgp_speed 
+aaa authorization configuration PPPoE group radius 
+aaa authorization configuration sgp_speed group sgp_speed 
+aaa authorization subscriber-service default local group radius 
+aaa authorization subscriber-service sgp_speed local group sgp_speed 
+aaa accounting delay-start all
+aaa accounting delay-start extended-delay 1
+aaa accounting session-duration ntp-adjusted
+aaa accounting include auth-profile framed-ip-address
+aaa accounting include auth-profile framed-ipv6-prefix
+aaa accounting include auth-profile delegated-ipv6-prefix
+aaa accounting exec default start-stop group radius
+aaa accounting exec sgp_speed start-stop group sgp_speed
+aaa accounting network default start-stop group radius
+aaa accounting network sgp_speed start-stop group sgp_speed
+aaa accounting resource default start-stop group radius
+!
+!
+aaa attribute list IGNORE-COMPRESSION
+!
+!
+!
+!
+aaa server radius dynamic-author
+ server-key <REDACTED>
+ port 3799
+ auth-type any
+ ignore session-key
+ ignore server-key
+!
+aaa session-id common
+aaa max-sessions 16000
+aaa policy interface-config allow-subinterface
+clock timezone BRT -3 0
+port-channel load-balancing vlan-manual
+no ip source-route
+no ip gratuitous-arps
+no ip icmp rate-limit unreachable
+!
+!
+!
+!
+!
+!
+!
+no ip bootp server
+ip name-server 8.8.8.8 1.1.1.1
+no ip domain lookup
+ip domain name speedinternet.com.br
+!
+!
+!
+login on-failure log
+login on-success log
+!
+!
+!
+!
+!
+!
+!
+subscriber service multiple-accept
+subscriber service session-accounting
+subscriber access pppoe pre-authorize nas-port-id default
+subscriber templating
+! 
+! 
+! 
+! 
+!
+ipv6 unicast-routing
+ipv6 dhcp iana-route-add
+ipv6 dhcp binding track ppp
+ipv6 dhcp pool PD-BLOQUEIO
+ prefix-delegation pool bloqueiov6pd lifetime 1800 600
+ dns-server 2001:4860:4860::8888
+ dns-server 2001:4860:4860::8844
+!
+ipv6 dhcp pool bloqueiov6pd
+ prefix-delegation pool bloqueiov6pd lifetime 1800 600
+ dns-server 2001:4860:4860::8888
+ dns-server 2001:4860:4860::8844
+ domain-name speedinternet.com.br
+ accounting sgp_speed
+!
+ipv6 dhcp pool PDSPEED
+ prefix-delegation pool PDSPEED
+ dns-server 2001:4860:4860::8888
+ dns-server 2606:4700:4700::1111
+ domain-name spedinternet.com.br
+ accounting sgp_speed
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-4143290926
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-4143290926
+ revocation-check none
+ rsakeypair TP-self-signed-4143290926
+!
+!
+crypto pki certificate chain TP-self-signed-4143290926
+ certificate self-signed 01
+  30820330 30820218 A0030201 02020101 300D0609 2A864886 F70D0101 05050030 
+  31312F30 2D060355 04031326 494F532D 53656C66 2D536967 6E65642D 43657274 
+  69666963 6174652D 34313433 32393039 3236301E 170D3234 31303234 31303034 
+  32315A17 0D333030 31303130 30303030 305A3031 312F302D 06035504 03132649 
+  4F532D53 656C662D 5369676E 65642D43 65727469 66696361 74652D34 31343332 
+  39303932 36308201 22300D06 092A8648 86F70D01 01010500 0382010F 00308201 
+  0A028201 010086F3 1483CF62 0BFE4B9C 68322D47 35A40C3D 33F0A6E3 40F58804 
+  CDEC2319 CB4F10C5 54F681D1 B382B999 E4320287 EFB2EBE3 5F956FC4 C336331D 
+  CA76CEA1 2F0A9CE6 429E824B 79F99D96 AD2401F6 E8BDFF8F 8F62D588 7F1696E2 
+  063D44AB 5A448D3E 2333B542 8C364406 43BCE8A4 F01AC735 103178CF EC3EDF72 
+  CB1E5B04 6A1585BD 5B92DAB5 277980CB D2409207 147B4DBF 91CEB6F4 98F9C5F5 
+  B2143591 F2143970 8996E0B8 6BC7A566 17013617 59C89717 F5114572 14872127 
+  87C1684A EDFA1D1D 188FF1C8 1A4F2BF0 3C912294 F9B7C0A1 51247B02 13D4448F 
+  218A1E21 6189FC38 71CA2F90 B4A9AD5C C1E5C159 54E6784F AD272CE0 CAA6CDED 
+  7F23C5F3 1EE90203 010001A3 53305130 0F060355 1D130101 FF040530 030101FF 
+  301F0603 551D2304 18301680 14C0F02E ED6D876C 0F5DEEC0 6D5F4F0A DC6CC737 
+  1D301D06 03551D0E 04160414 C0F02EED 6D876C0F 5DEEC06D 5F4F0ADC 6CC7371D 
+  300D0609 2A864886 F70D0101 05050003 82010100 512F26E6 2E68D888 C6780CDE 
+  BF272833 5FFF70FB 2236C7DC 405C16E1 258A6BBF 9A8A7507 AF1AB8EE B4907588 
+  17F81017 32A415A5 27FF3544 AD4642FB 9B6217FE 1160DB4D D1B6FADF 6606AFCC 
+  EF667498 388AA5B8 7FEF707B C0540405 B8E3D2C7 8573143C 6029DEF2 E0AC0271 
+  40A148A3 2BAC8812 A8BD6360 E6F83942 84F486E9 4E8E65B9 26DCF1C2 210034F5 
+  215BF204 A39511D4 2302CE7E AE8D0FE2 516F8DEB 1C0193D1 80C2CA65 CE012AD0 
+  36CEC996 3FAB5F35 0CD2E2CE BF4165C0 7B460183 6FAF4494 71BA0B94 5086B6DB 
+  45B811B2 43F758A6 615487E6 641C631E D3942D56 24020D14 31624CC2 B497BB6F 
+  F237DFAA BF463C14 1B8E9D2C 906E2BB2 1B20F107
+  	quit
+!
+license udi pid ASR1002-X sn JAD23320NGV
+license accept end user agreement
+license boot level adventerprise
+no license smart enable
+!
+spanning-tree extend system-id
+diagnostic bootup level minimal
+!
+!
+!
+username sgpUsuario privilege 15 secret 5 <REDACTED>
+username Speedinternet privilege 15 password 0 <REDACTED>
+username vnstecnologia privilege 15 password 0 <REDACTED>
+!
+redundancy
+ mode none
+!
+!
+!
+!
+!
+!
+track 1 ip sla 1 reachability
+!
+track 2 ip sla 2 reachability
+!
+track 11 ip sla 11 reachability
+!
+track 12 ip sla 12 reachability
+!
+track 13 list boolean or
+ object 11
+ object 12
+!
+!
+policy-map OUT-PADRAO
+ class class-default
+  police cir 2000000000
+   conform-action transmit 
+   exceed-action drop 
+policy-map IN-PADRAO
+ class class-default
+  police cir 2000000000
+   conform-action transmit 
+   exceed-action drop 
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+template global template1
+!
+! 
+! 
+bba-group pppoe global
+ virtual-template 1
+ sessions max limit 8000
+ ac name Speed_Internet
+ sessions per-mac limit 1
+ sessions per-vlan limit 3000
+ sessions auto cleanup
+!
+bba-group pppoe sgp_speed
+ virtual-template 78
+ sessions per-mac limit 1
+ sessions per-vlan limit 16000
+ pado delay 0
+!
+!
+!
+interface Loopback0
+ ip address 172.16.37.1 255.255.255.255
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Loopback1
+ no ip address
+ ipv6 enable
+!
+interface Loopback3
+ description Radius
+ ip address 100.117.117.2 255.255.255.255
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Loopback7
+ description GERENCIA
+ ip address 191.227.132.1 255.255.255.255
+ ipv6 address 2804:979C::1/128
+!
+interface Port-channel3
+ description DATACOM_AGG
+ ip address 192.168.0.151 255.255.255.0
+!
+interface Port-channel3.47
+ ip nat inside
+!
+interface Port-channel3.66
+ description IPv6
+ encapsulation dot1Q 66
+ pppoe enable group global
+!
+interface Port-channel3.68
+ description IPv6
+ encapsulation dot1Q 68
+ pppoe enable group global
+!
+interface Port-channel3.100
+ description VLAN 100 - Tabuleiro
+ encapsulation dot1Q 100
+ ip address 172.16.10.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.101
+ description VLAN 101 - Papo 10 e Cajazeiras
+ encapsulation dot1Q 101
+ ip address 192.168.204.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.102
+ description VLAN 102 - Riacho do Sitio
+ encapsulation dot1Q 102
+ ip address 10.152.152.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.103
+ description VLAN 103 - Alianca - Coracao de Maria
+ encapsulation dot1Q 103
+ ip address 10.255.255.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.104
+ description VLAN 104 - Caicara 1
+ encapsulation dot1Q 104
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.105
+ description VLAN 105 - Caicara 2
+ encapsulation dot1Q 105
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.106
+ description VLAN 106 - Caicara 3
+ encapsulation dot1Q 106
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.107
+ description VLAN 107 - SEM USO
+ encapsulation dot1Q 107
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.108
+ description VLAN 108 - Mamota - Papagaio
+ encapsulation dot1Q 108
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.109
+ description VLAN 109 - Apaga Fogo
+ encapsulation dot1Q 109
+ ip address 10.102.102.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.110
+ description VLAN 110 - Pai Miguel
+ encapsulation dot1Q 110
+ ip address 10.101.101.1 255.255.255.0 secondary
+ ip address 172.16.11.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.111
+ description vlan 111 - Pon 01
+ encapsulation dot1Q 111
+ pppoe enable group global
+!
+interface Port-channel3.112
+ description vlan 112 - Pon 02
+ encapsulation dot1Q 112
+ pppoe enable group global
+!
+interface Port-channel3.113
+ description VLAN 113
+ encapsulation dot1Q 113
+ ip address 10.113.113.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.114
+ description vlan 114 - Pon 04
+ encapsulation dot1Q 114
+ ip address 10.114.114.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.120
+ description vlan 120 - Gerencia OLT Sao Roque
+ encapsulation dot1Q 120
+ ip address 172.16.12.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.121
+ description vlan 121 - Pon 01 - Sao Roque - Areia Branca
+ encapsulation dot1Q 121
+ pppoe enable group global
+!
+interface Port-channel3.122
+ description vlan 122 - Pon 02 - Sao Roque - C. de Maria
+ encapsulation dot1Q 122
+ ip address 10.122.122.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.123
+ description vlan 123 - Pon 03 - Po\E7o D'\E1gua
+ encapsulation dot1Q 123
+ pppoe enable group global
+!
+interface Port-channel3.124
+ description vlan 124 - pon 04 - 03 Bocas
+ encapsulation dot1Q 124
+ pppoe enable group global
+!
+interface Port-channel3.130
+ description Ger_desconhecida
+ encapsulation dot1Q 130
+ ip address 172.16.13.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.131
+ description Pon 01 - Malhador
+ encapsulation dot1Q 131
+ ip address 10.131.131.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.132
+ description Pon 02 - Malhador
+ encapsulation dot1Q 132
+ pppoe enable group global
+!
+interface Port-channel3.133
+ description Pon 03 - Rio do Peixe e Umburanas
+ encapsulation dot1Q 133
+ pppoe enable group global
+!
+interface Port-channel3.134
+ description Pon 04 OLT Umburanas Malhador e Rio do Peixe
+ encapsulation dot1Q 134
+ ip address 10.134.134.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.135
+ description vlan 135
+ encapsulation dot1Q 135
+ pppoe enable group global
+!
+interface Port-channel3.136
+ description vlan 136
+ encapsulation dot1Q 136
+ pppoe enable group global
+!
+interface Port-channel3.137
+ description vlan 137
+ encapsulation dot1Q 137
+ pppoe enable group global
+!
+interface Port-channel3.138
+ description vlan 138
+ encapsulation dot1Q 138
+ pppoe enable group global
+!
+interface Port-channel3.139
+ description vlan 139
+ encapsulation dot1Q 139
+ pppoe enable group global
+!
+interface Port-channel3.140
+ description vlan 140
+ encapsulation dot1Q 140
+ ip address 172.16.14.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.141
+ encapsulation dot1Q 141
+ ip address 10.245.245.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.142
+ encapsulation dot1Q 142
+ ip address 10.142.142.1 255.255.255.0
+ no ip redirects
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.143
+ encapsulation dot1Q 143
+ ip address 10.143.143.1 255.255.255.0
+ no ip redirects
+ pppoe enable group global
+!
+interface Port-channel3.144
+ encapsulation dot1Q 144
+ no ip redirects
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.150
+ encapsulation dot1Q 150
+ ip address 172.16.15.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.151
+ encapsulation dot1Q 151
+ pppoe enable group global
+!
+interface Port-channel3.152
+ encapsulation dot1Q 152
+ pppoe enable group global
+!
+interface Port-channel3.200
+ description vlan 200 - Gerencia OLT VSol Tamandua
+ encapsulation dot1Q 200
+ ip address 172.16.20.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.201
+ description VLAN 201
+ encapsulation dot1Q 201
+ ip address 10.244.244.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.202
+ description vlan 202 - Pon 02 - Bela Vista
+ encapsulation dot1Q 202
+ pppoe enable group global
+!
+interface Port-channel3.203
+ description vlan 203
+ encapsulation dot1Q 203
+ pppoe enable group global
+!
+interface Port-channel3.204
+ description VLAN 204 - Pon 04 - Dom Mathias
+ encapsulation dot1Q 204
+ ip address 10.252.252.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.205
+ description VLAN 205
+ encapsulation dot1Q 205
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.207
+ encapsulation dot1Q 207
+ pppoe enable group global
+!
+interface Port-channel3.213
+ encapsulation dot1Q 213
+ ip address 192.168.203.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.214
+ encapsulation dot1Q 214
+ pppoe enable group global
+!
+interface Port-channel3.215
+ encapsulation dot1Q 215
+ ip address 192.168.205.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.240
+ encapsulation dot1Q 240
+ ip address 10.240.240.1 255.255.255.0
+!
+interface Port-channel3.244
+!
+interface Port-channel3.246
+ description vlan246 - Acesso/Wi-Fi da Torre S.V.
+ encapsulation dot1Q 246
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.247
+ description VLAN 247
+ encapsulation dot1Q 247
+ ip address 10.247.247.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.248
+ description Vlan Joao Velho 
+ encapsulation dot1Q 248
+ ip address 10.246.246.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.249
+ description VLAN 249
+ encapsulation dot1Q 249
+ ip address 10.249.249.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.250
+ encapsulation dot1Q 250
+ ip address 10.250.250.1 255.255.255.0
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.251
+ description Vlan Papo 10
+ encapsulation dot1Q 251
+ ip address 10.251.251.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.252
+ description VLAN 252
+ encapsulation dot1Q 252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.253
+ description VLAN 253
+ encapsulation dot1Q 253
+ ip address 10.253.253.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.254
+ description vlan254 
+ encapsulation dot1Q 254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.300
+ description VLAN 300
+ encapsulation dot1Q 300
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.301
+ no ip redirects
+ shutdown
+ pppoe enable group global
+!
+interface Port-channel3.302
+ description VLAN 302
+ encapsulation dot1Q 302
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ shutdown
+ pppoe enable group global
+!
+interface Port-channel3.303
+ encapsulation dot1Q 303
+ shutdown
+!
+interface Port-channel3.333
+ description Teste_PPPoE
+ encapsulation dot1Q 333
+ pppoe enable group global
+!
+interface Port-channel3.406
+ description LINK-IVI
+ encapsulation dot1Q 406
+ ip address 186.226.183.114 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ip access-group ACL_FIREWALL_IN_IPV4 in
+ ipv6 address 2804:9E0:C000:60::2/64
+ ipv6 traffic-filter ACL_FIREWALL_IN_IPV6 in
+!
+interface Port-channel3.457
+ description SGP
+ encapsulation dot1Q 457
+ ip address 191.227.132.10 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.458
+ description Proxmox
+ encapsulation dot1Q 458
+ ip address 172.30.254.1 255.255.255.0 secondary
+ ip address 172.28.255.1 255.255.255.252 secondary
+ ip address 172.26.255.1 255.255.255.252 secondary
+ ip address 172.25.255.1 255.255.255.252 secondary
+ ip address 172.23.255.1 255.255.255.252 secondary
+ ip address 172.31.255.5 255.255.255.252 secondary
+ ip address 172.31.254.1 255.255.255.0 secondary
+ ip address 172.32.255.1 255.255.255.252 secondary
+ ip address 172.18.255.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.459
+ description WindowsServer
+ encapsulation dot1Q 459
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.460
+ description Goip
+ encapsulation dot1Q 460
+ ip address 172.31.251.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.461
+ description vlan 461
+ encapsulation dot1Q 461
+ ip address 172.27.255.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.462
+ description vlan Issabel
+ encapsulation dot1Q 462
+ ip address 191.227.132.16 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.463
+ description vlan Dns
+ encapsulation dot1Q 463
+ ip address 191.227.132.56 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.464
+ description vlan Dude
+ encapsulation dot1Q 464
+ ip address 172.29.255.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.465
+ description vlan Zabbix
+ encapsulation dot1Q 465
+ ip address 191.227.132.4 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.470
+ description VMs dos Windows 
+ encapsulation dot1Q 470
+ ip address 10.12.12.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.471
+ description DNS Recursivo - Speed
+ encapsulation dot1Q 471
+ ip address 191.227.132.12 255.255.255.254
+!
+interface Port-channel3.472
+ description Proxmox 02 - HP
+ encapsulation dot1Q 472
+ ip address 172.16.254.1 255.255.255.0
+!
+interface Port-channel3.473
+ description Proxmox 01 - Intel
+ encapsulation dot1Q 473
+ ip address 172.15.254.1 255.255.255.0
+ ip nat inside
+!
+interface Port-channel3.475
+ description Vlan Xui One 01 
+ encapsulation dot1Q 475
+ ip address 191.227.132.54 255.255.255.254
+!
+interface Port-channel3.478
+ description Gerencia Switch TP-Link
+ encapsulation dot1Q 478
+!
+interface Port-channel3.480
+ description CDNTV ORIGIN
+ encapsulation dot1Q 480
+ ip address 191.227.132.52 255.255.255.254
+!
+interface Port-channel3.481
+ description CDNTV EDGE
+ encapsulation dot1Q 481
+ ip address 191.227.132.50 255.255.255.254
+!
+interface Port-channel3.701
+ description P2P-CISCO-DATACOM
+ encapsulation dot1Q 701
+ ip address 172.22.250.1 255.255.255.252
+!
+interface Port-channel3.720
+ description VLAN720_PPPOE_PORTA24_DATACOM
+ encapsulation dot1Q 720
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.900
+ description vlan 900 - Gerencia Switch Crs
+ encapsulation dot1Q 900
+ ip address 172.17.241.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ pppoe enable group global
+!
+interface Port-channel3.1000
+ description vlan1000 - Fiberhome - PPPOE
+ encapsulation dot1Q 1000
+ pppoe enable group global
+!
+interface Port-channel3.1418
+ description SPEEDTEST - IPV6 /126
+ encapsulation dot1Q 1418
+ ip address 191.227.132.14 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ipv6 address 2804:63FC:8000::1/126
+ ipv6 address 2804:63FC:8060::1/126
+ ipv6 address 2804:979C:2000::1/126
+ ipv6 enable
+!
+interface Port-channel3.2000
+ description LINK VLAN 2000
+ encapsulation dot1Q 2000
+ ip address 192.168.202.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.3000
+ encapsulation dot1Q 3000
+ pppoe enable group global
+!
+interface Port-channel3.3500
+ description Gerencia OLT Huawei
+ encapsulation dot1Q 3500
+ ip address 192.168.250.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.4000
+ description vlan4000 - Fiberhome - Gerencia
+ encapsulation dot1Q 4000
+ ip address 192.168.200.253 255.255.255.240
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.4060
+ description gerenciatplink
+ encapsulation dot1Q 4060
+ ip address 172.17.253.1 255.255.255.0
+!
+interface Tunnel2021
+ ip address 172.31.255.254 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source 191.227.132.1
+ tunnel destination 191.227.132.11
+!
+interface GigabitEthernet0/0/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ negotiation auto
+!
+interface GigabitEthernet0/0/1.300
+ encapsulation dot1Q 300
+ no ip redirects
+!
+interface GigabitEthernet0/0/1.301
+ encapsulation dot1Q 301
+ no ip redirects
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.302
+ encapsulation dot1Q 302
+ no ip redirects
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.303
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.1000
+ description vlan1000 - Fiberhome - PPPOE
+ encapsulation dot1Q 1000
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/3
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/4
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/5
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface TenGigabitEthernet0/1/0
+ description DATACOM_AGG_MEMBER_2
+ no ip address
+ channel-group 3 mode active
+!
+interface TenGigabitEthernet0/2/0
+ description Unir_Telecom
+ no ip address
+!
+interface TenGigabitEthernet0/2/0.806
+ description Unir_Telecom
+ encapsulation dot1Q 806
+ ip address 45.184.112.62 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ip access-group ACL_FIREWALL_IN_IPV4 in
+ ipv6 address 2804:63FC::26/126
+ ipv6 enable
+ ipv6 traffic-filter ACL_FIREWALL_IN_IPV6 in
+!
+interface TenGigabitEthernet0/3/0
+ description DATACOM_AGG_MEMBER_1
+ no ip address
+ channel-group 3 mode active
+!
+interface GigabitEthernet0
+ vrf forwarding Mgmt-intf
+ ip address 100.118.118.2 255.255.255.252
+ negotiation auto
+!
+interface Virtual-Template1
+ ip unnumbered Loopback0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip verify unicast source reachable-via rx
+ ip tcp adjust-mss 1452
+ peer default ip address pool cgn1
+ peer default ipv6 pool WANSPEED
+ ipv6 unnumbered Loopback1
+ ipv6 enable
+ ipv6 nd managed-config-flag
+ ipv6 nd other-config-flag
+ ipv6 nd router-preference High
+ no ipv6 nd ra suppress
+ ipv6 nd ra lifetime 21600
+ ipv6 nd ra interval 400 300
+ ipv6 nd ra dns server 2001:4860:4860::8888 86400
+ ipv6 nd ra dns server 2606:4700:4700::1111 86400
+ ipv6 tcp adjust-mss 1400
+ ipv6 dhcp server PDSPEED
+ keepalive 12 3
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ ppp ipcp ignore-map
+ ppp ipcp address required
+ ppp ipcp address unique
+ ppp link reorders
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+ ip virtual-reassembly
+!
+interface Virtual-Template77
+ mtu 1492
+ ip unnumbered Loopback0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip verify unicast source reachable-via rx
+ ip tcp adjust-mss 1452
+ peer default ip address pool cgn1
+ peer default ipv6 pool WAN
+ ipv6 unnumbered Loopback1
+ ipv6 enable
+ ipv6 nd managed-config-flag
+ ipv6 nd other-config-flag
+ ipv6 nd router-preference High
+ no ipv6 nd ra suppress
+ ipv6 nd ra lifetime 21600
+ ipv6 nd ra interval 400 300
+ ipv6 nd ra dns server 2001:4860:4860::8888 400
+ ipv6 nd ra dns server 2606:4700:4700::1111 400
+ ipv6 tcp adjust-mss 1400
+ ipv6 verify unicast source reachable-via rx
+ keepalive 12
+ ppp encrypt mppe auto
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ ppp ipcp ignore-map
+ ppp ipcp address required
+ ppp ipcp address unique
+ ppp link reorders
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+ ip virtual-reassembly
+!
+interface Virtual-Template78
+ mtu 1492
+ ip unnumbered Loopback0
+ ip nat inside
+ peer default ip address pool cgn1
+ keepalive 12
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+!
+interface Dialer1
+ ip nat outside
+!
+router ospf 1
+ router-id 172.16.37.1
+ log-adjacency-changes detail
+ passive-interface default
+!
+router bgp 275634
+ bgp log-neighbor-changes
+ neighbor 2804:9E0:C000:60::1 remote-as 262999
+ neighbor 2804:9E0:C000:60::1 description IVI-BACKUP-IPV6
+ neighbor 2804:9E0:C000:60::1 update-source Port-channel3.406
+ neighbor 2804:63FC::25 remote-as 269396
+ neighbor 2804:63FC::25 description UNIR-IPV6
+ neighbor 2804:63FC::25 update-source TenGigabitEthernet0/2/0.806
+ neighbor 45.184.112.61 remote-as 269396
+ neighbor 45.184.112.61 description UNIR-IPV4
+ neighbor 45.184.112.61 update-source TenGigabitEthernet0/2/0.806
+ neighbor 186.226.183.113 remote-as 262999
+ neighbor 186.226.183.113 description IVI-BACKUP-IPV4
+ neighbor 186.226.183.113 update-source Port-channel3.406
+ !
+ address-family ipv4
+  network 191.227.132.0 mask 255.255.255.0
+  network 191.227.132.0 mask 255.255.254.0
+  network 191.227.133.0 mask 255.255.255.0
+  no neighbor 2804:9E0:C000:60::1 activate
+  no neighbor 2804:63FC::25 activate
+  neighbor 45.184.112.61 activate
+  neighbor 45.184.112.61 route-map RM-UNIR-IPV4-IN in
+  neighbor 45.184.112.61 route-map RM-UNIR-IPV4-OUT out
+  neighbor 45.184.112.61 maximum-prefix 100000 80 warning-only
+  neighbor 186.226.183.113 activate
+  neighbor 186.226.183.113 route-map RM-IVI-IN in
+  neighbor 186.226.183.113 route-map RM-IVI-OUT out
+ exit-address-family
+ !
+ address-family ipv6
+  network 2804:979C::/32
+  neighbor 2804:9E0:C000:60::1 activate
+  neighbor 2804:9E0:C000:60::1 route-map RM-IVI-IN-V6 in
+  neighbor 2804:9E0:C000:60::1 route-map RM-IVI-OUT-V6 out
+  neighbor 2804:63FC::25 activate
+  neighbor 2804:63FC::25 route-map RM-UNIR-IPV6-IN in
+  neighbor 2804:63FC::25 route-map RM-UNIR-IPV6-OUT out
+  neighbor 2804:63FC::25 maximum-prefix 50000 80 warning-only
+ exit-address-family
+!
+ip local pool cgn1 100.64.0.1 100.64.15.254
+ip forward-protocol nd
+ip tcp selective-ack
+ip tcp timestamp
+ip tcp window-size 65536
+ip ftp username speedinternetftp
+ip ftp password <REDACTED>
+no ip http server
+ip http authentication local
+no ip http secure-server
+ip http client source-interface GigabitEthernet0/0/0
+ip tftp source-interface GigabitEthernet0/0/0
+ip nat settings mode cgn
+ip nat settings gatekeeper-size 262144
+no ip nat settings support mapping outside
+ip nat settings pap limit 60 
+ip nat settings nonpatdrop
+ip nat translation timeout 7440
+ip nat translation tcp-timeout 7440
+ip nat translation pptp-timeout 7440
+ip nat translation udp-timeout 300
+ip nat translation finrst-timeout 30
+ip nat translation syn-timeout 30
+ip nat translation dns-timeout 30
+ip nat translation icmp-timeout 5
+ip nat pool CGN_SPEED 191.227.133.0 191.227.133.255 prefix-length 24
+ip nat inside source static tcp 172.24.255.2 22 191.227.132.250 22 extendable
+ip nat inside source static tcp 172.24.255.2 80 191.227.132.250 80 extendable
+ip nat inside source static tcp 172.24.255.2 3000 191.227.132.250 3000 extendable
+ip nat inside source static tcp 172.27.255.2 80 191.227.132.251 80 extendable
+ip nat inside source static tcp 172.16.17.28 3777 191.227.132.251 105 extendable
+ip nat inside source static tcp 172.16.17.32 3777 191.227.132.251 106 extendable
+ip nat inside source static tcp 172.16.17.115 3777 191.227.132.251 118 extendable
+ip nat inside source static tcp 172.27.255.2 443 191.227.132.251 443 extendable
+ip nat inside source static tcp 172.16.17.112 3777 191.227.132.251 1026 extendable
+ip nat inside source static tcp 172.26.255.2 22 191.227.132.251 1122 extendable
+ip nat inside source static tcp 172.18.255.2 22 191.227.132.251 2244 extendable
+ip nat inside source static tcp 192.168.200.250 22 191.227.132.251 2522 extendable
+ip nat inside source static tcp 172.24.255.2 3000 191.227.132.251 3000 extendable
+ip nat inside source static tcp 172.16.18.61 3050 191.227.132.251 3050 extendable
+ip nat inside source static tcp 10.12.12.2 3389 191.227.132.251 4489 extendable
+ip nat inside source static tcp 172.29.255.2 22 191.227.132.251 5249 extendable
+ip nat inside source static tcp 172.24.255.2 22 191.227.132.251 6544 extendable
+ip nat inside source static tcp 172.24.255.2 80 191.227.132.251 6580 extendable
+ip nat inside source static tcp 172.18.255.2 8006 191.227.132.251 8006 extendable
+ip nat inside source static tcp 172.27.255.2 8181 191.227.132.251 8181 extendable
+ip nat inside source static tcp 172.29.255.2 8291 191.227.132.251 8293 extendable
+ip nat inside source static tcp 10.10.10.1 50001 191.227.132.251 50001 extendable
+ip nat inside source static tcp 172.27.255.2 52000 191.227.132.251 52000 extendable
+ip nat inside source list 1 interface Dialer1 overload
+ip nat inside source list 11 pool CGN_SPEED overload
+ip nat inside source list NAT_01 pool CGN_01 overload
+ip nat inside source list NAT_02 pool CGN_SPEED overload
+ip route 10.77.77.0 255.255.255.0 172.17.241.2
+ip route 10.195.45.0 255.255.255.0 172.17.241.2
+ip route 10.254.0.0 255.255.255.0 172.17.241.2 name VPN_CRS317_CLIENT_POOL
+ip route 10.254.1.0 255.255.255.0 172.17.241.2 name VPN_CRS317_POOL
+ip route 45.184.113.0 255.255.255.252 172.17.241.2
+ip route 100.121.121.100 255.255.255.255 172.17.241.2
+ip route 126.195.45.199 255.255.255.255 172.17.241.2
+ip route 172.17.242.0 255.255.255.0 172.17.241.2
+ip route 172.17.242.0 255.255.255.252 172.17.241.2
+ip route 191.227.132.0 255.255.254.0 Null0
+ip route 191.227.132.0 255.255.255.0 Null0
+ip route 191.227.132.2 255.255.255.255 172.17.241.2
+ip route 191.227.132.9 255.255.255.255 172.17.241.2
+ip route 191.227.133.0 255.255.255.0 Null0
+ip route 192.168.120.0 255.255.255.0 172.17.241.2
+ip route 192.168.237.0 255.255.255.0 172.17.241.2
+ip route vrf Mgmt-intf 0.0.0.0 0.0.0.0 100.118.118.1 name default_vrf
+!
+ip ssh time-out 30
+ip ssh authentication-retries 4
+ip ssh port 2516 rotary 1
+ip ssh version 2
+!
+!
+ip prefix-list PL-IVI-DEFAULT-V4 seq 5 permit 0.0.0.0/0
+!
+ip prefix-list PL-IVI-V4 seq 30 permit 191.227.132.0/23
+!
+ip prefix-list PL-UNIR-IPV4-IN seq 30 permit 0.0.0.0/0
+!
+ip prefix-list PL-UNIR-IPV4-OUT seq 10 permit 191.227.132.0/24
+ip prefix-list PL-UNIR-IPV4-OUT seq 15 permit 191.227.133.0/24
+ip prefix-list PL-UNIR-IPV4-OUT seq 30 permit 191.227.132.0/23
+!
+ip access-list standard NAT_01
+ permit 172.24.255.0 0.0.0.255
+ permit 10.12.12.0 0.0.0.255
+ permit 10.10.10.0 0.0.0.255
+ip access-list standard NAT_02
+ permit 172.24.255.0 0.0.0.255
+ permit 10.12.12.0 0.0.0.255
+ permit 10.10.10.0 0.0.0.255
+ip access-list standard NAT_03
+ip access-list standard NAT_04
+!
+ip access-list extended ACL_FIREWALL_IN_IPV4
+ permit tcp any host 45.184.112.62 eq 2523
+ permit tcp any host 45.184.112.62 eq 2516
+ permit tcp any host 45.184.112.62 eq 5222
+ remark ============ PERMITIR REDE_LOCAL ============
+ permit ip 172.16.0.0 0.15.255.255 any
+ permit ip 192.168.0.0 0.0.255.255 any
+ permit ip 10.0.0.0 0.255.255.255 any
+ permit ip 100.64.0.0 0.63.255.255 any
+ permit ip host 8.8.8.8 any
+ permit ip host 1.1.1.1 any
+ permit ip 189.89.224.0 0.0.0.255 any
+ permit ip 45.161.91.0 0.0.0.255 any
+ permit ip 45.184.113.0 0.0.0.3 any
+ permit ip 45.184.112.0 0.0.0.255 any
+ deny   udp any 191.227.133.0 0.0.0.255 eq domain
+ deny   udp any 191.227.133.0 0.0.0.255 eq netbios-ns
+ deny   udp any 191.227.133.0 0.0.0.255 eq 1900
+ deny   udp any 191.227.133.0 0.0.0.255 eq 5353
+ deny   udp any 191.227.133.0 0.0.0.255 eq 389
+ deny   udp any 191.227.133.0 0.0.0.255 eq 17
+ deny   udp any 191.227.133.0 0.0.0.255 eq 11211
+ deny   udp any 191.227.133.0 0.0.0.255 eq 3702
+ deny   udp any 191.227.133.0 0.0.0.255 eq 5683
+ deny   udp any 191.227.133.0 0.0.0.255 eq 427
+ deny   udp any 191.227.133.0 0.0.0.255 eq 3283
+ deny   udp any 191.227.133.0 0.0.0.255 eq 37810
+ deny   tcp any 191.227.133.0 0.0.0.255 eq 4145
+ deny   tcp any 191.227.133.0 0.0.0.255 eq 5678
+ deny   tcp any any eq 26
+ deny   tcp any any eq ftp
+ deny   tcp any any eq 161
+ deny   tcp any any range 137 139
+ deny   tcp any any eq 1812
+ deny   tcp any any eq 1813
+ deny   tcp any any eq 389
+ deny   tcp any any eq 4433
+ deny   tcp any any eq 10001
+ deny   tcp any any eq sunrpc
+ deny   tcp any any eq 8080
+ deny   tcp any any eq pop3
+ deny   tcp any any eq 993
+ deny   tcp any any eq smtp
+ deny   tcp any any eq 995
+ deny   tcp any any eq 69
+ deny   tcp any any eq 67
+ deny   tcp any any eq 68
+ deny   tcp any any eq 143
+ deny   tcp any any eq 1900
+ deny   tcp any any eq 8088
+ remark ============ BLOQUEAR PORTAS INDESEJADAS (UDP) ============
+ deny   udp any any eq 21
+ deny   udp any any eq 26
+ deny   udp any any eq 1812
+ deny   udp any any eq 1813
+ deny   udp any any eq ntp
+ deny   udp any any eq 19
+ deny   udp any any eq 10001
+ deny   udp any any eq sunrpc
+ deny   udp any any eq tftp
+ deny   udp any any eq bootps
+ deny   udp any any eq bootpc
+ deny   udp any any eq snmp
+ remark ============ PERMITIR TODO O RESTANTE ============
+ permit ip any any
+ permit ip 177.133.123.0 0.0.0.255 any
+ deny   udp any any range 9000 9999
+ permit udp any any range 10000 10999
+ deny   tcp any any eq 22
+ deny   tcp any any eq telnet
+ permit udp host 191.227.132.13 any eq domain
+ permit tcp host 191.227.132.13 any eq domain
+ permit udp any host 191.227.132.13 eq domain
+ permit tcp any host 191.227.132.13 eq domain
+ip sla 1
+ icmp-echo 45.184.112.61 source-interface TenGigabitEthernet0/2/0.806
+ frequency 8
+ip sla schedule 1 life forever start-time now
+ip sla 2
+ icmp-echo 186.226.183.113 source-interface Port-channel3.406
+ frequency 8
+ip sla schedule 2 life forever start-time now
+ip sla 11
+ icmp-echo 1.1.1.1 source-interface TenGigabitEthernet0/2/0.806
+ frequency 5
+ip sla schedule 11 life forever start-time now
+ip sla 12
+ icmp-echo 8.8.8.8 source-interface TenGigabitEthernet0/2/0.806
+ frequency 5
+ip sla schedule 12 life forever start-time now
+logging trap debugging
+access-list 11 permit 10.12.12.2
+access-list 11 permit 10.12.12.3
+access-list 11 permit 10.12.12.1
+access-list 11 permit 10.12.12.4
+access-list 11 permit 10.12.12.5
+access-list 11 permit 100.64.0.0 0.0.15.255
+access-list 11 permit 172.16.17.0 0.0.0.255
+access-list 11 permit 172.16.18.0 0.0.0.255
+ip access-list extended 100
+ permit ip host 192.168.1.100 any
+ permit ip 192.168.1.0 0.0.0.255 any
+ipv6 route 2804:979C::/32 Null0
+ipv6 route ::/0 2804:9E0:C000:60::1 200
+ipv6 route ::/0 2804:63FC::25
+ipv6 local pool bloqueiov6pd FEC0::/44 56
+ipv6 local pool bloqueiov6prefix FEC1::/48 64
+ipv6 local pool WANSPEED 2804:979C::/46 61
+ipv6 local pool PDSPEED 2804:979C:1000::/40 56
+!
+!
+ipv6 prefix-list PL-IVI-DEFAULT-V6 seq 5 permit ::/0
+!
+ipv6 prefix-list PL-IVI-V6 seq 30 permit 2804:979C::/32
+!
+ipv6 prefix-list PL-UNIR-IPV6-IN seq 30 permit ::/0
+!
+ipv6 prefix-list PL-UNIR-IPV6-OUT seq 30 permit 2804:979C::/32
+!
+route-map RM-IVI-IN-V6 permit 10 
+ match ipv6 address prefix-list PL-IVI-DEFAULT-V6
+!
+route-map RM-IVI-IN-V6 deny 100 
+!
+route-map RM-UNIR-IPV6-OUT permit 30 
+ match ipv6 address prefix-list PL-UNIR-IPV6-OUT
+!
+route-map RM-UNIR-IPV4-OUT permit 30 
+ match ip address prefix-list PL-UNIR-IPV4-OUT
+!
+route-map RM-IVI-OUT permit 10 
+ match ip address prefix-list PL-IVI-V4
+ set as-path prepend 275634 275634 275634
+!
+route-map RM-IVI-OUT-V6 permit 10 
+ match ipv6 address prefix-list PL-IVI-V6
+ set as-path prepend 275634 275634 275634
+!
+route-map RM-UNIR-IPV6-IN permit 30 
+ match ipv6 address prefix-list PL-UNIR-IPV6-IN
+!
+route-map RM-UNIR-IPV6-IN deny 100 
+!
+route-map RM-UNIR-IPV4-IN permit 30 
+ match ip address prefix-list PL-UNIR-IPV4-IN
+ set local-preference 300
+ set weight 300
+!
+route-map RM-UNIR-IPV4-IN deny 100 
+!
+route-map RM-IVI-IN permit 10 
+ match ip address prefix-list PL-IVI-DEFAULT-V4
+ set local-preference 100
+ set weight 100
+!
+route-map RM-IVI-IN deny 100 
+!
+snmp-server community <REDACTED> RO
+snmp-server community <REDACTED> RO
+snmp-server community <REDACTED> RO
+!
+!
+no radius-server attribute 77 include-in-acct-req
+no radius-server attribute 77 include-in-access-req
+radius-server attribute 6 on-for-login-auth
+radius-server attribute 6 support-multiple
+radius-server attribute 8 include-in-access-req
+radius-server attribute 32 include-in-access-req 
+radius-server attribute 32 include-in-accounting-req 
+radius-server attribute 55 include-in-acct-req
+radius-server attribute 55 access-request include
+radius-server attribute 25 access-request include
+radius-server attribute nas-port format d
+radius-server attribute 31 mac format one-byte delimiter colon upper-case
+radius-server attribute 31 send nas-port-detail mac-only
+radius-server attribute 31 remote-id
+radius-server attribute nas-port-id include circuit-id 
+radius-server retransmit 6
+radius-server timeout 30
+radius-server deadtime 1
+radius-server authorization default Framed-Protocol ppp
+radius-server vsa send cisco-nas-port
+!
+radius server sgp
+ timeout 30
+ key <REDACTED>
+!
+radius server sgp_speed
+ address ipv4 172.31.255.253 auth-port 1812 acct-port 1813
+ timeout 30
+ key <REDACTED>
+!
+!
+ipv6 access-list ACL_FIREWALL_IN_IPV6
+ sequence 5 remark ============ PERMITIR REDE_LOCAL IPV6 ============
+ sequence 10 permit ipv6 2804:63FC:8000::/44 any
+ sequence 15 permit tcp any host 2804:63FC:8060::2 eq 8080
+ sequence 16 permit tcp any host 2804:63FC:8060::2 eq www
+ sequence 17 permit tcp any host 2804:63FC:8060::2 eq 5060
+ sequence 200 remark ============ BLOQUEAR PORTAS INDESEJADAS (TCP) ============
+ deny tcp any any eq telnet
+ deny tcp any any eq 26
+ deny tcp any any eq ftp
+ deny tcp any any eq 161
+ deny tcp any any range 137 139
+ deny tcp any any eq 1812
+ deny tcp any any eq 1813
+ deny tcp any any eq 389
+ deny tcp any any eq 4433
+ deny tcp any any eq 10001
+ deny tcp any any eq sunrpc
+ deny tcp any any eq www
+ deny tcp any any eq 8080
+ deny tcp any any eq 443
+ deny tcp any any eq 22
+ deny tcp any any eq pop3
+ deny tcp any any eq 993
+ deny tcp any any eq smtp
+ deny tcp any any eq 995
+ deny tcp any any eq 69
+ deny tcp any any eq 67
+ deny tcp any any eq 68
+ deny tcp any any eq 143
+ deny tcp any any eq 1900
+ deny tcp any any eq 5061
+ deny tcp any any eq 8088
+ sequence 500 remark ============ BLOQUEAR PORTAS INDESEJADAS (UDP) ============
+ deny udp any any eq 21
+ deny udp any any eq 23
+ deny udp any any eq 26
+ deny udp any any eq domain
+ deny udp any any eq 1812
+ deny udp any any eq 1813
+ deny udp any any eq ntp
+ deny udp any any eq 19
+ deny udp any any eq 10001
+ deny udp any any eq sunrpc
+ deny udp any any eq tftp
+ deny udp any any eq bootps
+ deny udp any any eq bootpc
+ deny udp any any eq snmp
+ deny udp any any eq 5060
+ deny udp any any range 9000 10999
+ sequence 700 remark ============ PERMITIR TODO O RESTANTE ============
+ permit ipv6 any any
+!
+control-plane
+!
+call admission new-model
+call admission limit 600
+call admission cpu-limit 70
+call admission pppoe 10 1
+!
+!
+!
+!
+!
+line con 0
+ stopbits 1
+line aux 0
+ stopbits 1
+line vty 0 4
+ exec-timeout 30 0
+ password 0mniV1sium#
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 5 9
+ exec-timeout 30 0
+ password 0mniV1sium#
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 10 19
+ exec-timeout 30 0
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 20 97
+ transport input none
+!
+ntp server 200.160.0.8
+ntp server 200.160.7.186
+!
+!
+!
+!
+!
+!
+!
+pnp profile pnp_cco_profile
+ transport https ipv4 52.203.231.173 port 443
+end
+
+asr.core#show startup-config
+Using 40511 out of 33554432 bytes
+!
+! Last configuration change at 17:57:33 BRT Fri Jun 12 2026 by Speedinternet
+!
+version 16.9
+no service pad
+service timestamps debug datetime msec
+no service timestamps log uptime
+service unsupported-transceiver
+platform qfp utilization monitor load 80
+no platform punt-keepalive disable-kernel-core
+platform hardware throughput level 36000000
+!
+hostname asr.core
+!
+boot-start-marker
+boot system flash bootflash:asr1002x-universalk9.16.09.08.SPA.bin
+boot-end-marker
+!
+!
+vrf definition Mgmt-intf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+no logging monitor
+enable password <REDACTED>
+!
+aaa new-model
+!
+!
+aaa group server radius sgp_speed
+ server-private 172.31.255.253 auth-port 1812 acct-port 1813 key <REDACTED>
+ ip radius source-interface Tunnel2021
+!
+aaa authentication login default local
+aaa authentication login ssh local
+aaa authentication enable default enable
+aaa authentication ppp default group radius local
+aaa authentication ppp sgp_speed group sgp_speed
+aaa authorization console
+aaa authorization config-commands
+aaa authorization exec default local 
+aaa authorization exec sgp_speed group sgp_speed 
+aaa authorization network default local group radius 
+aaa authorization network sgp_speed group sgp_speed 
+aaa authorization configuration PPPoE group radius 
+aaa authorization configuration sgp_speed group sgp_speed 
+aaa authorization subscriber-service default local group radius 
+aaa authorization subscriber-service sgp_speed local group sgp_speed 
+aaa accounting delay-start all
+aaa accounting delay-start extended-delay 1
+aaa accounting session-duration ntp-adjusted
+aaa accounting include auth-profile framed-ip-address
+aaa accounting include auth-profile framed-ipv6-prefix
+aaa accounting include auth-profile delegated-ipv6-prefix
+aaa accounting exec default start-stop group radius
+aaa accounting exec sgp_speed start-stop group sgp_speed
+aaa accounting network default start-stop group radius
+aaa accounting network sgp_speed start-stop group sgp_speed
+aaa accounting resource default start-stop group radius
+!
+!
+aaa attribute list IGNORE-COMPRESSION
+!
+!
+!
+!
+aaa server radius dynamic-author
+ server-key <REDACTED>
+ port 3799
+ auth-type any
+ ignore session-key
+ ignore server-key
+!
+aaa session-id common
+aaa max-sessions 16000
+aaa policy interface-config allow-subinterface
+clock timezone BRT -3 0
+port-channel load-balancing vlan-manual
+no ip source-route
+no ip gratuitous-arps
+no ip icmp rate-limit unreachable
+!
+!
+!
+!
+!
+!
+!
+no ip bootp server
+ip name-server 8.8.8.8 1.1.1.1
+no ip domain lookup
+ip domain name speedinternet.com.br
+!
+!
+!
+login on-failure log
+login on-success log
+!
+!
+!
+!
+!
+!
+!
+subscriber service multiple-accept
+subscriber service session-accounting
+subscriber access pppoe pre-authorize nas-port-id default
+subscriber templating
+! 
+! 
+! 
+! 
+!
+ipv6 unicast-routing
+ipv6 dhcp iana-route-add
+ipv6 dhcp binding track ppp
+ipv6 dhcp pool PD-BLOQUEIO
+ prefix-delegation pool bloqueiov6pd lifetime 1800 600
+ dns-server 2001:4860:4860::8888
+ dns-server 2001:4860:4860::8844
+!
+ipv6 dhcp pool bloqueiov6pd
+ prefix-delegation pool bloqueiov6pd lifetime 1800 600
+ dns-server 2001:4860:4860::8888
+ dns-server 2001:4860:4860::8844
+ domain-name speedinternet.com.br
+ accounting sgp_speed
+!
+ipv6 dhcp pool PDSPEED
+ prefix-delegation pool PDSPEED
+ dns-server 2001:4860:4860::8888
+ dns-server 2606:4700:4700::1111
+ domain-name spedinternet.com.br
+ accounting sgp_speed
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-4143290926
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-4143290926
+ revocation-check none
+ rsakeypair TP-self-signed-4143290926
+!
+!
+crypto pki certificate chain TP-self-signed-4143290926
+ certificate self-signed 01 nvram:IOS-Self-Sig#2.cer
+!
+license udi pid ASR1002-X sn JAD23320NGV
+license accept end user agreement
+license boot level adventerprise
+no license smart enable
+!
+spanning-tree extend system-id
+diagnostic bootup level minimal
+!
+!
+!
+username sgpUsuario privilege 15 secret 5 <REDACTED>
+username Speedinternet privilege 15 password 0 <REDACTED>
+username vnstecnologia privilege 15 password 0 <REDACTED>
+!
+redundancy
+ mode none
+!
+!
+!
+!
+!
+!
+track 1 ip sla 1 reachability
+!
+track 2 ip sla 2 reachability
+!
+track 11 ip sla 11 reachability
+!
+track 12 ip sla 12 reachability
+!
+track 13 list boolean or
+ object 11
+ object 12
+!
+!
+policy-map OUT-PADRAO
+ class class-default
+  police cir 2000000000
+   conform-action transmit 
+   exceed-action drop 
+policy-map IN-PADRAO
+ class class-default
+  police cir 2000000000
+   conform-action transmit 
+   exceed-action drop 
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+template global template1
+!
+! 
+! 
+bba-group pppoe global
+ virtual-template 1
+ sessions max limit 8000
+ ac name Speed_Internet
+ sessions per-mac limit 1
+ sessions per-vlan limit 3000
+ sessions auto cleanup
+!
+bba-group pppoe sgp_speed
+ virtual-template 78
+ sessions per-mac limit 1
+ sessions per-vlan limit 16000
+ pado delay 0
+!
+!
+!
+interface Loopback0
+ ip address 172.16.37.1 255.255.255.255
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Loopback1
+ no ip address
+ ipv6 enable
+!
+interface Loopback3
+ description Radius
+ ip address 100.117.117.2 255.255.255.255
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Loopback7
+ description GERENCIA
+ ip address 191.227.132.1 255.255.255.255
+ ipv6 address 2804:979C::1/128
+!
+interface Port-channel3
+ description DATACOM_AGG
+ ip address 192.168.0.151 255.255.255.0
+!
+interface Port-channel3.47
+ ip nat inside
+!
+interface Port-channel3.66
+ description IPv6
+ encapsulation dot1Q 66
+ pppoe enable group global
+!
+interface Port-channel3.68
+ description IPv6
+ encapsulation dot1Q 68
+ pppoe enable group global
+!
+interface Port-channel3.100
+ description VLAN 100 - Tabuleiro
+ encapsulation dot1Q 100
+ ip address 172.16.10.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.101
+ description VLAN 101 - Papo 10 e Cajazeiras
+ encapsulation dot1Q 101
+ ip address 192.168.204.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.102
+ description VLAN 102 - Riacho do Sitio
+ encapsulation dot1Q 102
+ ip address 10.152.152.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.103
+ description VLAN 103 - Alianca - Coracao de Maria
+ encapsulation dot1Q 103
+ ip address 10.255.255.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.104
+ description VLAN 104 - Caicara 1
+ encapsulation dot1Q 104
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.105
+ description VLAN 105 - Caicara 2
+ encapsulation dot1Q 105
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.106
+ description VLAN 106 - Caicara 3
+ encapsulation dot1Q 106
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.107
+ description VLAN 107 - SEM USO
+ encapsulation dot1Q 107
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.108
+ description VLAN 108 - Mamota - Papagaio
+ encapsulation dot1Q 108
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.109
+ description VLAN 109 - Apaga Fogo
+ encapsulation dot1Q 109
+ ip address 10.102.102.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.110
+ description VLAN 110 - Pai Miguel
+ encapsulation dot1Q 110
+ ip address 10.101.101.1 255.255.255.0 secondary
+ ip address 172.16.11.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.111
+ description vlan 111 - Pon 01
+ encapsulation dot1Q 111
+ pppoe enable group global
+!
+interface Port-channel3.112
+ description vlan 112 - Pon 02
+ encapsulation dot1Q 112
+ pppoe enable group global
+!
+interface Port-channel3.113
+ description VLAN 113
+ encapsulation dot1Q 113
+ ip address 10.113.113.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.114
+ description vlan 114 - Pon 04
+ encapsulation dot1Q 114
+ ip address 10.114.114.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.120
+ description vlan 120 - Gerencia OLT Sao Roque
+ encapsulation dot1Q 120
+ ip address 172.16.12.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.121
+ description vlan 121 - Pon 01 - Sao Roque - Areia Branca
+ encapsulation dot1Q 121
+ pppoe enable group global
+!
+interface Port-channel3.122
+ description vlan 122 - Pon 02 - Sao Roque - C. de Maria
+ encapsulation dot1Q 122
+ ip address 10.122.122.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.123
+ description vlan 123 - Pon 03 - Po\E7o D'\E1gua
+ encapsulation dot1Q 123
+ pppoe enable group global
+!
+interface Port-channel3.124
+ description vlan 124 - pon 04 - 03 Bocas
+ encapsulation dot1Q 124
+ pppoe enable group global
+!
+interface Port-channel3.130
+ description Ger_desconhecida
+ encapsulation dot1Q 130
+ ip address 172.16.13.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.131
+ description Pon 01 - Malhador
+ encapsulation dot1Q 131
+ ip address 10.131.131.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.132
+ description Pon 02 - Malhador
+ encapsulation dot1Q 132
+ pppoe enable group global
+!
+interface Port-channel3.133
+ description Pon 03 - Rio do Peixe e Umburanas
+ encapsulation dot1Q 133
+ pppoe enable group global
+!
+interface Port-channel3.134
+ description Pon 04 OLT Umburanas Malhador e Rio do Peixe
+ encapsulation dot1Q 134
+ ip address 10.134.134.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.135
+ description vlan 135
+ encapsulation dot1Q 135
+ pppoe enable group global
+!
+interface Port-channel3.136
+ description vlan 136
+ encapsulation dot1Q 136
+ pppoe enable group global
+!
+interface Port-channel3.137
+ description vlan 137
+ encapsulation dot1Q 137
+ pppoe enable group global
+!
+interface Port-channel3.138
+ description vlan 138
+ encapsulation dot1Q 138
+ pppoe enable group global
+!
+interface Port-channel3.139
+ description vlan 139
+ encapsulation dot1Q 139
+ pppoe enable group global
+!
+interface Port-channel3.140
+ description vlan 140
+ encapsulation dot1Q 140
+ ip address 172.16.14.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.141
+ encapsulation dot1Q 141
+ ip address 10.245.245.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.142
+ encapsulation dot1Q 142
+ ip address 10.142.142.1 255.255.255.0
+ no ip redirects
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.143
+ encapsulation dot1Q 143
+ ip address 10.143.143.1 255.255.255.0
+ no ip redirects
+ pppoe enable group global
+!
+interface Port-channel3.144
+ encapsulation dot1Q 144
+ no ip redirects
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.150
+ encapsulation dot1Q 150
+ ip address 172.16.15.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.151
+ encapsulation dot1Q 151
+ pppoe enable group global
+!
+interface Port-channel3.152
+ encapsulation dot1Q 152
+ pppoe enable group global
+!
+interface Port-channel3.200
+ description vlan 200 - Gerencia OLT VSol Tamandua
+ encapsulation dot1Q 200
+ ip address 172.16.20.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.201
+ description VLAN 201
+ encapsulation dot1Q 201
+ ip address 10.244.244.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.202
+ description vlan 202 - Pon 02 - Bela Vista
+ encapsulation dot1Q 202
+ pppoe enable group global
+!
+interface Port-channel3.203
+ description vlan 203
+ encapsulation dot1Q 203
+ pppoe enable group global
+!
+interface Port-channel3.204
+ description VLAN 204 - Pon 04 - Dom Mathias
+ encapsulation dot1Q 204
+ ip address 10.252.252.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.205
+ description VLAN 205
+ encapsulation dot1Q 205
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.207
+ encapsulation dot1Q 207
+ pppoe enable group global
+!
+interface Port-channel3.213
+ encapsulation dot1Q 213
+ ip address 192.168.203.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.214
+ encapsulation dot1Q 214
+ pppoe enable group global
+!
+interface Port-channel3.215
+ encapsulation dot1Q 215
+ ip address 192.168.205.1 255.255.255.0
+ pppoe enable group global
+!
+interface Port-channel3.240
+ encapsulation dot1Q 240
+ ip address 10.240.240.1 255.255.255.0
+!
+interface Port-channel3.244
+!
+interface Port-channel3.246
+ description vlan246 - Acesso/Wi-Fi da Torre S.V.
+ encapsulation dot1Q 246
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.247
+ description VLAN 247
+ encapsulation dot1Q 247
+ ip address 10.247.247.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.248
+ description Vlan Joao Velho 
+ encapsulation dot1Q 248
+ ip address 10.246.246.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.249
+ description VLAN 249
+ encapsulation dot1Q 249
+ ip address 10.249.249.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.250
+ encapsulation dot1Q 250
+ ip address 10.250.250.1 255.255.255.0
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.251
+ description Vlan Papo 10
+ encapsulation dot1Q 251
+ ip address 10.251.251.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.252
+ description VLAN 252
+ encapsulation dot1Q 252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.253
+ description VLAN 253
+ encapsulation dot1Q 253
+ ip address 10.253.253.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.254
+ description vlan254 
+ encapsulation dot1Q 254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.300
+ description VLAN 300
+ encapsulation dot1Q 300
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.301
+ no ip redirects
+ shutdown
+ pppoe enable group global
+!
+interface Port-channel3.302
+ description VLAN 302
+ encapsulation dot1Q 302
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ shutdown
+ pppoe enable group global
+!
+interface Port-channel3.303
+ encapsulation dot1Q 303
+ shutdown
+!
+interface Port-channel3.333
+ description Teste_PPPoE
+ encapsulation dot1Q 333
+ pppoe enable group global
+!
+interface Port-channel3.406
+ description LINK-IVI
+ encapsulation dot1Q 406
+ ip address 186.226.183.114 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ip access-group ACL_FIREWALL_IN_IPV4 in
+ ipv6 address 2804:9E0:C000:60::2/64
+ ipv6 traffic-filter ACL_FIREWALL_IN_IPV6 in
+!
+interface Port-channel3.457
+ description SGP
+ encapsulation dot1Q 457
+ ip address 191.227.132.10 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.458
+ description Proxmox
+ encapsulation dot1Q 458
+ ip address 172.30.254.1 255.255.255.0 secondary
+ ip address 172.28.255.1 255.255.255.252 secondary
+ ip address 172.26.255.1 255.255.255.252 secondary
+ ip address 172.25.255.1 255.255.255.252 secondary
+ ip address 172.23.255.1 255.255.255.252 secondary
+ ip address 172.31.255.5 255.255.255.252 secondary
+ ip address 172.31.254.1 255.255.255.0 secondary
+ ip address 172.32.255.1 255.255.255.252 secondary
+ ip address 172.18.255.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.459
+ description WindowsServer
+ encapsulation dot1Q 459
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.460
+ description Goip
+ encapsulation dot1Q 460
+ ip address 172.31.251.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.461
+ description vlan 461
+ encapsulation dot1Q 461
+ ip address 172.27.255.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.462
+ description vlan Issabel
+ encapsulation dot1Q 462
+ ip address 191.227.132.16 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.463
+ description vlan Dns
+ encapsulation dot1Q 463
+ ip address 191.227.132.56 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+!
+interface Port-channel3.464
+ description vlan Dude
+ encapsulation dot1Q 464
+ ip address 172.29.255.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.465
+ description vlan Zabbix
+ encapsulation dot1Q 465
+ ip address 191.227.132.4 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.470
+ description VMs dos Windows 
+ encapsulation dot1Q 470
+ ip address 10.12.12.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+!
+interface Port-channel3.471
+ description DNS Recursivo - Speed
+ encapsulation dot1Q 471
+ ip address 191.227.132.12 255.255.255.254
+!
+interface Port-channel3.472
+ description Proxmox 02 - HP
+ encapsulation dot1Q 472
+ ip address 172.16.254.1 255.255.255.0
+!
+interface Port-channel3.473
+ description Proxmox 01 - Intel
+ encapsulation dot1Q 473
+ ip address 172.15.254.1 255.255.255.0
+ ip nat inside
+!
+interface Port-channel3.475
+ description Vlan Xui One 01 
+ encapsulation dot1Q 475
+ ip address 191.227.132.54 255.255.255.254
+!
+interface Port-channel3.478
+ description Gerencia Switch TP-Link
+ encapsulation dot1Q 478
+!
+interface Port-channel3.480
+ description CDNTV ORIGIN
+ encapsulation dot1Q 480
+ ip address 191.227.132.52 255.255.255.254
+!
+interface Port-channel3.481
+ description CDNTV EDGE
+ encapsulation dot1Q 481
+ ip address 191.227.132.50 255.255.255.254
+!
+interface Port-channel3.701
+ description P2P-CISCO-DATACOM
+ encapsulation dot1Q 701
+ ip address 172.22.250.1 255.255.255.252
+!
+interface Port-channel3.720
+ description VLAN720_PPPOE_PORTA24_DATACOM
+ encapsulation dot1Q 720
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.900
+ description vlan 900 - Gerencia Switch Crs
+ encapsulation dot1Q 900
+ ip address 172.17.241.1 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ pppoe enable group global
+!
+interface Port-channel3.1000
+ description vlan1000 - Fiberhome - PPPOE
+ encapsulation dot1Q 1000
+ pppoe enable group global
+!
+interface Port-channel3.1418
+ description SPEEDTEST - IPV6 /126
+ encapsulation dot1Q 1418
+ ip address 191.227.132.14 255.255.255.254
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ipv6 address 2804:63FC:8000::1/126
+ ipv6 address 2804:63FC:8060::1/126
+ ipv6 address 2804:979C:2000::1/126
+ ipv6 enable
+!
+interface Port-channel3.2000
+ description LINK VLAN 2000
+ encapsulation dot1Q 2000
+ ip address 192.168.202.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.3000
+ encapsulation dot1Q 3000
+ pppoe enable group global
+!
+interface Port-channel3.3500
+ description Gerencia OLT Huawei
+ encapsulation dot1Q 3500
+ ip address 192.168.250.1 255.255.255.0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ pppoe enable group global
+!
+interface Port-channel3.4000
+ description vlan4000 - Fiberhome - Gerencia
+ encapsulation dot1Q 4000
+ ip address 192.168.200.253 255.255.255.240
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ pppoe enable group global
+!
+interface Port-channel3.4060
+ description gerenciatplink
+ encapsulation dot1Q 4060
+ ip address 172.17.253.1 255.255.255.0
+!
+interface Tunnel2021
+ ip address 172.31.255.254 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source 191.227.132.1
+ tunnel destination 191.227.132.11
+!
+interface GigabitEthernet0/0/0
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/1
+ no ip address
+ negotiation auto
+!
+interface GigabitEthernet0/0/1.300
+ encapsulation dot1Q 300
+ no ip redirects
+!
+interface GigabitEthernet0/0/1.301
+ encapsulation dot1Q 301
+ no ip redirects
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.302
+ encapsulation dot1Q 302
+ no ip redirects
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.303
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/1.1000
+ description vlan1000 - Fiberhome - PPPOE
+ encapsulation dot1Q 1000
+ pppoe enable group global
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/3
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/4
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet0/0/5
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface TenGigabitEthernet0/1/0
+ description DATACOM_AGG_MEMBER_2
+ no ip address
+ channel-group 3 mode active
+!
+interface TenGigabitEthernet0/2/0
+ description Unir_Telecom
+ no ip address
+!
+interface TenGigabitEthernet0/2/0.806
+ description Unir_Telecom
+ encapsulation dot1Q 806
+ ip address 45.184.112.62 255.255.255.252
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat outside
+ ip access-group ACL_FIREWALL_IN_IPV4 in
+ ipv6 address 2804:63FC::26/126
+ ipv6 enable
+ ipv6 traffic-filter ACL_FIREWALL_IN_IPV6 in
+!
+interface TenGigabitEthernet0/3/0
+ description DATACOM_AGG_MEMBER_1
+ no ip address
+ channel-group 3 mode active
+!
+interface GigabitEthernet0
+ vrf forwarding Mgmt-intf
+ ip address 100.118.118.2 255.255.255.252
+ negotiation auto
+!
+interface Virtual-Template1
+ ip unnumbered Loopback0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip verify unicast source reachable-via rx
+ ip tcp adjust-mss 1452
+ peer default ip address pool cgn1
+ peer default ipv6 pool WANSPEED
+ ipv6 unnumbered Loopback1
+ ipv6 enable
+ ipv6 nd managed-config-flag
+ ipv6 nd other-config-flag
+ ipv6 nd router-preference High
+ no ipv6 nd ra suppress
+ ipv6 nd ra lifetime 21600
+ ipv6 nd ra interval 400 300
+ ipv6 nd ra dns server 2001:4860:4860::8888 86400
+ ipv6 nd ra dns server 2606:4700:4700::1111 86400
+ ipv6 tcp adjust-mss 1400
+ ipv6 dhcp server PDSPEED
+ keepalive 12 3
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ ppp ipcp ignore-map
+ ppp ipcp address required
+ ppp ipcp address unique
+ ppp link reorders
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+ ip virtual-reassembly
+!
+interface Virtual-Template77
+ mtu 1492
+ ip unnumbered Loopback0
+ no ip redirects
+ no ip unreachables
+ no ip proxy-arp
+ ip nat inside
+ ip verify unicast source reachable-via rx
+ ip tcp adjust-mss 1452
+ peer default ip address pool cgn1
+ peer default ipv6 pool WAN
+ ipv6 unnumbered Loopback1
+ ipv6 enable
+ ipv6 nd managed-config-flag
+ ipv6 nd other-config-flag
+ ipv6 nd router-preference High
+ no ipv6 nd ra suppress
+ ipv6 nd ra lifetime 21600
+ ipv6 nd ra interval 400 300
+ ipv6 nd ra dns server 2001:4860:4860::8888 400
+ ipv6 nd ra dns server 2606:4700:4700::1111 400
+ ipv6 tcp adjust-mss 1400
+ ipv6 verify unicast source reachable-via rx
+ keepalive 12
+ ppp encrypt mppe auto
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ ppp ipcp ignore-map
+ ppp ipcp address required
+ ppp ipcp address unique
+ ppp link reorders
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+ ip virtual-reassembly
+!
+interface Virtual-Template78
+ mtu 1492
+ ip unnumbered Loopback0
+ ip nat inside
+ peer default ip address pool cgn1
+ keepalive 12
+ ppp authentication pap chap ms-chap ms-chap-v2 sgp_speed
+ ppp authorization sgp_speed
+ ppp accounting sgp_speed
+ ppp ipcp dns 8.8.8.8 1.1.1.1
+ service-policy input IN-PADRAO
+ service-policy output OUT-PADRAO
+!
+interface Dialer1
+ ip nat outside
+!
+router ospf 1
+ router-id 172.16.37.1
+ log-adjacency-changes detail
+ passive-interface default
+!
+router bgp 275634
+ bgp log-neighbor-changes
+ neighbor 2804:9E0:C000:60::1 remote-as 262999
+ neighbor 2804:9E0:C000:60::1 description IVI-BACKUP-IPV6
+ neighbor 2804:9E0:C000:60::1 update-source Port-channel3.406
+ neighbor 2804:63FC::25 remote-as 269396
+ neighbor 2804:63FC::25 description UNIR-IPV6
+ neighbor 2804:63FC::25 update-source TenGigabitEthernet0/2/0.806
+ neighbor 45.184.112.61 remote-as 269396
+ neighbor 45.184.112.61 description UNIR-IPV4
+ neighbor 45.184.112.61 update-source TenGigabitEthernet0/2/0.806
+ neighbor 186.226.183.113 remote-as 262999
+ neighbor 186.226.183.113 description IVI-BACKUP-IPV4
+ neighbor 186.226.183.113 update-source Port-channel3.406
+ !
+ address-family ipv4
+  network 191.227.132.0 mask 255.255.255.0
+  network 191.227.132.0 mask 255.255.254.0
+  network 191.227.133.0 mask 255.255.255.0
+  no neighbor 2804:9E0:C000:60::1 activate
+  no neighbor 2804:63FC::25 activate
+  neighbor 45.184.112.61 activate
+  neighbor 45.184.112.61 route-map RM-UNIR-IPV4-IN in
+  neighbor 45.184.112.61 route-map RM-UNIR-IPV4-OUT out
+  neighbor 45.184.112.61 maximum-prefix 100000 80 warning-only
+  neighbor 186.226.183.113 activate
+  neighbor 186.226.183.113 route-map RM-IVI-IN in
+  neighbor 186.226.183.113 route-map RM-IVI-OUT out
+ exit-address-family
+ !
+ address-family ipv6
+  network 2804:979C::/32
+  neighbor 2804:9E0:C000:60::1 activate
+  neighbor 2804:9E0:C000:60::1 route-map RM-IVI-IN-V6 in
+  neighbor 2804:9E0:C000:60::1 route-map RM-IVI-OUT-V6 out
+  neighbor 2804:63FC::25 activate
+  neighbor 2804:63FC::25 route-map RM-UNIR-IPV6-IN in
+  neighbor 2804:63FC::25 route-map RM-UNIR-IPV6-OUT out
+  neighbor 2804:63FC::25 maximum-prefix 50000 80 warning-only
+ exit-address-family
+!
+ip local pool cgn1 100.64.0.1 100.64.15.254
+ip forward-protocol nd
+ip tcp selective-ack
+ip tcp timestamp
+ip tcp window-size 65536
+ip ftp username speedinternetftp
+ip ftp password <REDACTED>
+no ip http server
+ip http authentication local
+no ip http secure-server
+ip http client source-interface GigabitEthernet0/0/0
+ip tftp source-interface GigabitEthernet0/0/0
+ip nat settings mode cgn
+ip nat settings gatekeeper-size 262144
+no ip nat settings support mapping outside
+ip nat settings pap limit 60 
+ip nat settings nonpatdrop
+ip nat translation timeout 7440
+ip nat translation tcp-timeout 7440
+ip nat translation pptp-timeout 7440
+ip nat translation udp-timeout 300
+ip nat translation finrst-timeout 30
+ip nat translation syn-timeout 30
+ip nat translation dns-timeout 30
+ip nat translation icmp-timeout 5
+ip nat pool CGN_SPEED 191.227.133.0 191.227.133.255 prefix-length 24
+ip nat inside source static tcp 172.24.255.2 22 191.227.132.250 22 extendable
+ip nat inside source static tcp 172.24.255.2 80 191.227.132.250 80 extendable
+ip nat inside source static tcp 172.24.255.2 3000 191.227.132.250 3000 extendable
+ip nat inside source static tcp 172.27.255.2 80 191.227.132.251 80 extendable
+ip nat inside source static tcp 172.16.17.28 3777 191.227.132.251 105 extendable
+ip nat inside source static tcp 172.16.17.32 3777 191.227.132.251 106 extendable
+ip nat inside source static tcp 172.16.17.115 3777 191.227.132.251 118 extendable
+ip nat inside source static tcp 172.27.255.2 443 191.227.132.251 443 extendable
+ip nat inside source static tcp 172.16.17.112 3777 191.227.132.251 1026 extendable
+ip nat inside source static tcp 172.26.255.2 22 191.227.132.251 1122 extendable
+ip nat inside source static tcp 172.18.255.2 22 191.227.132.251 2244 extendable
+ip nat inside source static tcp 192.168.200.250 22 191.227.132.251 2522 extendable
+ip nat inside source static tcp 172.24.255.2 3000 191.227.132.251 3000 extendable
+ip nat inside source static tcp 172.16.18.61 3050 191.227.132.251 3050 extendable
+ip nat inside source static tcp 10.12.12.2 3389 191.227.132.251 4489 extendable
+ip nat inside source static tcp 172.29.255.2 22 191.227.132.251 5249 extendable
+ip nat inside source static tcp 172.24.255.2 22 191.227.132.251 6544 extendable
+ip nat inside source static tcp 172.24.255.2 80 191.227.132.251 6580 extendable
+ip nat inside source static tcp 172.18.255.2 8006 191.227.132.251 8006 extendable
+ip nat inside source static tcp 172.27.255.2 8181 191.227.132.251 8181 extendable
+ip nat inside source static tcp 172.29.255.2 8291 191.227.132.251 8293 extendable
+ip nat inside source static tcp 10.10.10.1 50001 191.227.132.251 50001 extendable
+ip nat inside source static tcp 172.27.255.2 52000 191.227.132.251 52000 extendable
+ip nat inside source list 1 interface Dialer1 overload
+ip nat inside source list 11 pool CGN_SPEED overload
+ip nat inside source list NAT_01 pool CGN_01 overload
+ip nat inside source list NAT_02 pool CGN_SPEED overload
+ip route 10.77.77.0 255.255.255.0 172.17.241.2
+ip route 10.195.45.0 255.255.255.0 172.17.241.2
+ip route 10.254.0.0 255.255.255.0 172.17.241.2 name VPN_CRS317_CLIENT_POOL
+ip route 10.254.1.0 255.255.255.0 172.17.241.2 name VPN_CRS317_POOL
+ip route 45.184.113.0 255.255.255.252 172.17.241.2
+ip route 100.121.121.100 255.255.255.255 172.17.241.2
+ip route 126.195.45.199 255.255.255.255 172.17.241.2
+ip route 172.17.242.0 255.255.255.0 172.17.241.2
+ip route 172.17.242.0 255.255.255.252 172.17.241.2
+ip route 191.227.132.0 255.255.254.0 Null0
+ip route 191.227.132.0 255.255.255.0 Null0
+ip route 191.227.132.2 255.255.255.255 172.17.241.2
+ip route 191.227.132.9 255.255.255.255 172.17.241.2
+ip route 191.227.133.0 255.255.255.0 Null0
+ip route 192.168.120.0 255.255.255.0 172.17.241.2
+ip route 192.168.237.0 255.255.255.0 172.17.241.2
+ip route vrf Mgmt-intf 0.0.0.0 0.0.0.0 100.118.118.1 name default_vrf
+!
+ip ssh time-out 30
+ip ssh authentication-retries 4
+ip ssh port 2516 rotary 1
+ip ssh version 2
+!
+!
+ip prefix-list PL-IVI-DEFAULT-V4 seq 5 permit 0.0.0.0/0
+!
+ip prefix-list PL-IVI-V4 seq 30 permit 191.227.132.0/23
+!
+ip prefix-list PL-UNIR-IPV4-IN seq 30 permit 0.0.0.0/0
+!
+ip prefix-list PL-UNIR-IPV4-OUT seq 10 permit 191.227.132.0/24
+ip prefix-list PL-UNIR-IPV4-OUT seq 15 permit 191.227.133.0/24
+ip prefix-list PL-UNIR-IPV4-OUT seq 30 permit 191.227.132.0/23
+!
+ip access-list standard NAT_01
+ permit 172.24.255.0 0.0.0.255
+ permit 10.12.12.0 0.0.0.255
+ permit 10.10.10.0 0.0.0.255
+ip access-list standard NAT_02
+ permit 172.24.255.0 0.0.0.255
+ permit 10.12.12.0 0.0.0.255
+ permit 10.10.10.0 0.0.0.255
+ip access-list standard NAT_03
+ip access-list standard NAT_04
+!
+ip access-list extended ACL_FIREWALL_IN_IPV4
+ permit tcp any host 45.184.112.62 eq 2523
+ permit tcp any host 45.184.112.62 eq 2516
+ permit tcp any host 45.184.112.62 eq 5222
+ remark ============ PERMITIR REDE_LOCAL ============
+ permit ip 172.16.0.0 0.15.255.255 any
+ permit ip 192.168.0.0 0.0.255.255 any
+ permit ip 10.0.0.0 0.255.255.255 any
+ permit ip 100.64.0.0 0.63.255.255 any
+ permit ip host 8.8.8.8 any
+ permit ip host 1.1.1.1 any
+ permit ip 189.89.224.0 0.0.0.255 any
+ permit ip 45.161.91.0 0.0.0.255 any
+ permit ip 45.184.113.0 0.0.0.3 any
+ permit ip 45.184.112.0 0.0.0.255 any
+ deny   udp any 191.227.133.0 0.0.0.255 eq domain
+ deny   udp any 191.227.133.0 0.0.0.255 eq netbios-ns
+ deny   udp any 191.227.133.0 0.0.0.255 eq 1900
+ deny   udp any 191.227.133.0 0.0.0.255 eq 5353
+ deny   udp any 191.227.133.0 0.0.0.255 eq 389
+ deny   udp any 191.227.133.0 0.0.0.255 eq 17
+ deny   udp any 191.227.133.0 0.0.0.255 eq 11211
+ deny   udp any 191.227.133.0 0.0.0.255 eq 3702
+ deny   udp any 191.227.133.0 0.0.0.255 eq 5683
+ deny   udp any 191.227.133.0 0.0.0.255 eq 427
+ deny   udp any 191.227.133.0 0.0.0.255 eq 3283
+ deny   udp any 191.227.133.0 0.0.0.255 eq 37810
+ deny   tcp any 191.227.133.0 0.0.0.255 eq 4145
+ deny   tcp any 191.227.133.0 0.0.0.255 eq 5678
+ deny   tcp any any eq 26
+ deny   tcp any any eq ftp
+ deny   tcp any any eq 161
+ deny   tcp any any range 137 139
+ deny   tcp any any eq 1812
+ deny   tcp any any eq 1813
+ deny   tcp any any eq 389
+ deny   tcp any any eq 4433
+ deny   tcp any any eq 10001
+ deny   tcp any any eq sunrpc
+ deny   tcp any any eq 8080
+ deny   tcp any any eq pop3
+ deny   tcp any any eq 993
+ deny   tcp any any eq smtp
+ deny   tcp any any eq 995
+ deny   tcp any any eq 69
+ deny   tcp any any eq 67
+ deny   tcp any any eq 68
+ deny   tcp any any eq 143
+ deny   tcp any any eq 1900
+ deny   tcp any any eq 8088
+ remark ============ BLOQUEAR PORTAS INDESEJADAS (UDP) ============
+ deny   udp any any eq 21
+ deny   udp any any eq 26
+ deny   udp any any eq 1812
+ deny   udp any any eq 1813
+ deny   udp any any eq ntp
+ deny   udp any any eq 19
+ deny   udp any any eq 10001
+ deny   udp any any eq sunrpc
+ deny   udp any any eq tftp
+ deny   udp any any eq bootps
+ deny   udp any any eq bootpc
+ deny   udp any any eq snmp
+ remark ============ PERMITIR TODO O RESTANTE ============
+ permit ip any any
+ permit ip 177.133.123.0 0.0.0.255 any
+ deny   udp any any range 9000 9999
+ permit udp any any range 10000 10999
+ deny   tcp any any eq 22
+ deny   tcp any any eq telnet
+ permit udp host 191.227.132.13 any eq domain
+ permit tcp host 191.227.132.13 any eq domain
+ permit udp any host 191.227.132.13 eq domain
+ permit tcp any host 191.227.132.13 eq domain
+ip sla 1
+ icmp-echo 45.184.112.61 source-interface TenGigabitEthernet0/2/0.806
+ frequency 8
+ip sla schedule 1 life forever start-time now
+ip sla 2
+ icmp-echo 186.226.183.113 source-interface Port-channel3.406
+ frequency 8
+ip sla schedule 2 life forever start-time now
+ip sla 11
+ icmp-echo 1.1.1.1 source-interface TenGigabitEthernet0/2/0.806
+ frequency 5
+ip sla schedule 11 life forever start-time now
+ip sla 12
+ icmp-echo 8.8.8.8 source-interface TenGigabitEthernet0/2/0.806
+ frequency 5
+ip sla schedule 12 life forever start-time now
+logging trap debugging
+access-list 11 permit 10.12.12.2
+access-list 11 permit 10.12.12.3
+access-list 11 permit 10.12.12.1
+access-list 11 permit 10.12.12.4
+access-list 11 permit 10.12.12.5
+access-list 11 permit 100.64.0.0 0.0.15.255
+access-list 11 permit 172.16.17.0 0.0.0.255
+access-list 11 permit 172.16.18.0 0.0.0.255
+ip access-list extended 100
+ permit ip host 192.168.1.100 any
+ permit ip 192.168.1.0 0.0.0.255 any
+ipv6 route 2804:979C::/32 Null0
+ipv6 route ::/0 2804:9E0:C000:60::1 200
+ipv6 route ::/0 2804:63FC::25
+ipv6 local pool bloqueiov6pd FEC0::/44 56
+ipv6 local pool bloqueiov6prefix FEC1::/48 64
+ipv6 local pool WANSPEED 2804:979C::/46 61
+ipv6 local pool PDSPEED 2804:979C:1000::/40 56
+!
+!
+ipv6 prefix-list PL-IVI-DEFAULT-V6 seq 5 permit ::/0
+!
+ipv6 prefix-list PL-IVI-V6 seq 30 permit 2804:979C::/32
+!
+ipv6 prefix-list PL-UNIR-IPV6-IN seq 30 permit ::/0
+!
+ipv6 prefix-list PL-UNIR-IPV6-OUT seq 30 permit 2804:979C::/32
+!
+route-map RM-IVI-IN-V6 permit 10 
+ match ipv6 address prefix-list PL-IVI-DEFAULT-V6
+!
+route-map RM-IVI-IN-V6 deny 100 
+!
+route-map RM-UNIR-IPV6-OUT permit 30 
+ match ipv6 address prefix-list PL-UNIR-IPV6-OUT
+!
+route-map RM-UNIR-IPV4-OUT permit 30 
+ match ip address prefix-list PL-UNIR-IPV4-OUT
+!
+route-map RM-IVI-OUT permit 10 
+ match ip address prefix-list PL-IVI-V4
+ set as-path prepend 275634 275634 275634
+!
+route-map RM-IVI-OUT-V6 permit 10 
+ match ipv6 address prefix-list PL-IVI-V6
+ set as-path prepend 275634 275634 275634
+!
+route-map RM-UNIR-IPV6-IN permit 30 
+ match ipv6 address prefix-list PL-UNIR-IPV6-IN
+!
+route-map RM-UNIR-IPV6-IN deny 100 
+!
+route-map RM-UNIR-IPV4-IN permit 30 
+ match ip address prefix-list PL-UNIR-IPV4-IN
+ set local-preference 300
+ set weight 300
+!
+route-map RM-UNIR-IPV4-IN deny 100 
+!
+route-map RM-IVI-IN permit 10 
+ match ip address prefix-list PL-IVI-DEFAULT-V4
+ set local-preference 100
+ set weight 100
+!
+route-map RM-IVI-IN deny 100 
+!
+snmp-server community <REDACTED> RO
+snmp-server community <REDACTED> RO
+snmp-server community <REDACTED> RO
+!
+!
+no radius-server attribute 77 include-in-acct-req
+no radius-server attribute 77 include-in-access-req
+radius-server attribute 6 on-for-login-auth
+radius-server attribute 6 support-multiple
+radius-server attribute 8 include-in-access-req
+radius-server attribute 32 include-in-access-req 
+radius-server attribute 32 include-in-accounting-req 
+radius-server attribute 55 include-in-acct-req
+radius-server attribute 55 access-request include
+radius-server attribute 25 access-request include
+radius-server attribute nas-port format d
+radius-server attribute 31 mac format one-byte delimiter colon upper-case
+radius-server attribute 31 send nas-port-detail mac-only
+radius-server attribute 31 remote-id
+radius-server attribute nas-port-id include circuit-id 
+radius-server retransmit 6
+radius-server timeout 30
+radius-server deadtime 1
+radius-server authorization default Framed-Protocol ppp
+radius-server vsa send cisco-nas-port
+!
+radius server sgp
+ timeout 30
+ key <REDACTED>
+!
+radius server sgp_speed
+ address ipv4 172.31.255.253 auth-port 1812 acct-port 1813
+ timeout 30
+ key <REDACTED>
+!
+!
+ipv6 access-list ACL_FIREWALL_IN_IPV6
+ sequence 5 remark ============ PERMITIR REDE_LOCAL IPV6 ============
+ sequence 10 permit ipv6 2804:63FC:8000::/44 any
+ sequence 15 permit tcp any host 2804:63FC:8060::2 eq 8080
+ sequence 16 permit tcp any host 2804:63FC:8060::2 eq www
+ sequence 17 permit tcp any host 2804:63FC:8060::2 eq 5060
+ sequence 200 remark ============ BLOQUEAR PORTAS INDESEJADAS (TCP) ============
+ deny tcp any any eq telnet
+ deny tcp any any eq 26
+ deny tcp any any eq ftp
+ deny tcp any any eq 161
+ deny tcp any any range 137 139
+ deny tcp any any eq 1812
+ deny tcp any any eq 1813
+ deny tcp any any eq 389
+ deny tcp any any eq 4433
+ deny tcp any any eq 10001
+ deny tcp any any eq sunrpc
+ deny tcp any any eq www
+ deny tcp any any eq 8080
+ deny tcp any any eq 443
+ deny tcp any any eq 22
+ deny tcp any any eq pop3
+ deny tcp any any eq 993
+ deny tcp any any eq smtp
+ deny tcp any any eq 995
+ deny tcp any any eq 69
+ deny tcp any any eq 67
+ deny tcp any any eq 68
+ deny tcp any any eq 143
+ deny tcp any any eq 1900
+ deny tcp any any eq 5061
+ deny tcp any any eq 8088
+ sequence 500 remark ============ BLOQUEAR PORTAS INDESEJADAS (UDP) ============
+ deny udp any any eq 21
+ deny udp any any eq 23
+ deny udp any any eq 26
+ deny udp any any eq domain
+ deny udp any any eq 1812
+ deny udp any any eq 1813
+ deny udp any any eq ntp
+ deny udp any any eq 19
+ deny udp any any eq 10001
+ deny udp any any eq sunrpc
+ deny udp any any eq tftp
+ deny udp any any eq bootps
+ deny udp any any eq bootpc
+ deny udp any any eq snmp
+ deny udp any any eq 5060
+ deny udp any any range 9000 10999
+ sequence 700 remark ============ PERMITIR TODO O RESTANTE ============
+ permit ipv6 any any
+!
+control-plane
+!
+call admission new-model
+call admission limit 600
+call admission cpu-limit 70
+call admission pppoe 10 1
+!
+!
+!
+!
+!
+line con 0
+ stopbits 1
+line aux 0
+ stopbits 1
+line vty 0 4
+ exec-timeout 30 0
+ password 0mniV1sium#
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 5 9
+ exec-timeout 30 0
+ password 0mniV1sium#
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 10 19
+ exec-timeout 30 0
+ rotary 1
+ transport preferred ssh
+ transport input ssh
+line vty 20 97
+ transport input none
+!
+ntp server 200.160.0.8
+ntp server 200.160.7.186
+!
+!
+!
+!
+!
+!
+!
+pnp profile pnp_cco_profile
+ transport https ipv4 52.203.231.173 port 443
+end
+
+asr.core#show version
+Cisco IOS XE Software, Version 16.09.08
+Cisco IOS Software [Fuji], ASR1000 Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 16.9.8, RELEASE SOFTWARE (fc4)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2021 by Cisco Systems, Inc.
+Compiled Wed 01-Sep-21 01:43 by mcpre
+
+
+Cisco IOS-XE software, Copyright (c) 2005-2021 by cisco Systems, Inc.
+All rights reserved.  Certain components of Cisco IOS-XE software are
+licensed under the GNU General Public License ("GPL") Version 2.0.  The
+software code licensed under GPL Version 2.0 is free software that comes
+with ABSOLUTELY NO WARRANTY.  You can redistribute and/or modify such
+GPL code under the terms of GPL Version 2.0.  For more details, see the
+documentation or "License Notice" file accompanying the IOS-XE software,
+or the applicable URL provided on the flyer accompanying the IOS-XE
+software.
+
+
+ROM: IOS-XE ROMMON
+
+asr.core uptime is 3 weeks, 4 days, 13 hours, 1 minute
+Uptime for this control processor is 3 weeks, 4 days, 13 hours, 4 minutes
+System returned to ROM by PowerOn at 10:07:26 BRT Fri Apr 3 2026
+System image file is "bootflash:asr1002x-universalk9.16.09.08.SPA.bin"
+Last reload reason: PowerOn
+
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+License Type: Permanent
+License Level: adventerprise
+Next reload license Level: adventerprise
+The current throughput level is 40000000 kbps 
+
+
+Smart Licensing Status: Smart Licensing is DISABLED
+
+cisco ASR1002-X (2RU-X) processor (revision 2KP) with 6924984K/6147K bytes of memory.
+Processor board ID FOX2322P0ZZ
+6 Gigabit Ethernet interfaces
+3 Ten Gigabit Ethernet interfaces
+32768K bytes of non-volatile configuration memory.
+16777216K bytes of physical memory.
+6725631K bytes of eUSB flash at bootflash:.
+0K bytes of WebUI ODM Files at webui:.
+
+Configuration register is 0x2102
+
+asr.core#show inventory
+NAME: "Chassis", DESCR: "Cisco ASR1002-X Chassis"
+PID: ASR1002-X         , VID: V07  , SN: FOX2322P0ZZ
+
+NAME: "Power Supply Module 0", DESCR: "Cisco ASR1002 AC Power Supply"
+PID: ASR1002-PWR-AC    , VID: V03  , SN: ART1647U0RG
+
+NAME: "Power Supply Module 1", DESCR: "Cisco ASR1002 AC Power Supply"
+PID: ASR1002-PWR-AC    , VID: V04  , SN: DCB2315415D
+
+NAME: "module 0", DESCR: "Cisco ASR1002-X SPA Interface Processor"
+PID: ASR1002-X         , VID:      , SN:            
+
+NAME: "SPA subslot 0/1", DESCR: "1-port 10 Gigabit Ethernet Shared Port Adapter XFP based"
+PID: SPA-1X10GE-L-V2   , VID: V04  , SN: JAE243200GC
+
+NAME: "subslot 0/1 transceiver 0", DESCR: "OC192 + 10GBASE-L"
+PID: XFP10GLR-192SR-L    , VID: V01  , SN: SPC15230076     
+
+NAME: "SPA subslot 0/2", DESCR: "1-port 10 Gigabit Ethernet Shared Port Adapter XFP based"
+PID: SPA-1X10GE-L-V2   , VID: V04  , SN: JAE243314G2
+
+NAME: "subslot 0/2 transceiver 0", DESCR: "OC192 + 10GBASE-L"
+PID: XFP-10GLR-OC192SR   , VID: V03  , SN: ASTF2310243058  
+
+NAME: "SPA subslot 0/3", DESCR: "1-port 10 Gigabit Ethernet Shared Port Adapter XFP based"
+PID: SPA-1X10GE-L-V2   , VID: V04  , SN: SAL2030TVM9
+
+NAME: "subslot 0/3 transceiver 0", DESCR: "10GBASE-LR/LW"
+PID: FTLX1413D3BCL     , VID: 00   , SN: UN200ZC         
+
+NAME: "SPA subslot 0/0", DESCR: "6-port Built-in GE SPA"
+PID: 6XGE-BUILT-IN     , VID:      , SN:            
+
+NAME: "module R0", DESCR: "Cisco ASR1002-X Route Processor"
+PID: ASR1002-X         , VID: V07  , SN: JAD23320NGV
+
+NAME: "module F0", DESCR: "Cisco ASR1002-X Embedded Services Processor"
+PID: ASR1002-X         , VID:      , SN:            
+
+
+asr.core#show platform
+Chassis type: ASR1002-X           
+
+Slot      Type                State                 Insert time (ago) 
+--------- ------------------- --------------------- ----------------- 
+0         ASR1002-X           ok                    3w4d          
+ 0/0      6XGE-BUILT-IN       ok                    3w4d          
+ 0/1      SPA-1X10GE-L-V2     ok                    3w4d          
+ 0/2      SPA-1X10GE-L-V2     ok                    3w4d          
+ 0/3      SPA-1X10GE-L-V2     ok                    3w4d          
+R0        ASR1002-X           ok, active            3w4d          
+F0        ASR1002-X           ok, active            3w4d          
+P0        ASR1002-PWR-AC      ok                    3w4d          
+P1        ASR1002-PWR-AC      ok                    3w4d          
+
+Slot      CPLD Version        Firmware Version                        
+--------- ------------------- --------------------------------------- 
+0         14012203            17.3(1r)                            
+R0        14012203            17.3(1r)                            
+F0        14012203            17.3(1r)                            
+
+asr.core#show environment all
+Sensor List:  Environmental Monitoring 
+ Sensor           Location          State             Reading
+ PEM Iout         P0                Normal            8 A
+ PEM Vout         P0                Normal            12 V DC
+ PEM Vin          P0                Normal            118 V AC
+ Temp: PEM        P0                Normal            27 Celsius
+ Temp: FC         P0                Fan Speed 65%     21 Celsius
+ PEM Iout         P1                Normal            7 A
+ PEM Vout         P1                Normal            12 V DC
+ PEM Vin          P1                Normal            111 V AC
+ Temp: PEM        P1                Normal            27 Celsius
+ Temp: FC         P1                Fan Speed 65%     21 Celsius
+ VCP 1: VX1       R0                Normal            1492 mV
+ VCP 1: VX2       R0                Normal            745 mV
+ VCP 1: VX3       R0                Normal            1200 mV
+ VCP 1: VP1       R0                Normal            4979 mV
+ VCP 1: VP2       R0                Normal            3281 mV
+ VCP 1: VP3       R0                Normal            2490 mV
+ VCP 1: VP4       R0                Normal            1790 mV
+ VCP 1: VH        R0                Normal            11909 mV
+ VCP 2: VX2       R0                Normal            1048 mV
+ VCP 2: VX4       R0                Normal            901 mV
+ VCP 2: VX5       R0                Normal            1103 mV
+ VCP 2: VP1       R0                Normal            1493 mV
+ VCP 2: VP2       R0                Normal            961 mV
+ VCP 2: VP3       R0                Normal            1105 mV
+ VCP 2: VP4       R0                Normal            1099 mV
+ VCP 2: VH        R0                Normal            11919 mV
+ Temp: Inlet 1    R0                Normal            21 Celsius
+ Temp: Outlet 1   R0                Normal            27 Celsius
+ Temp: Octeon     R0                Normal            29 Celsius
+ Temp: Outlet 2   R0                Normal            26 Celsius
+ Temp: CPU Die    R0                Normal            30 Celsius
+ VDP 1: VX1       R0                Normal            1492 mV
+ VDP 1: VX4       R0                Normal            1040 mV
+ VDP 1: VP1       R0                Normal            992 mV
+ VDP 1: VP2       R0                Normal            3277 mV
+ VDP 1: VP3       R0                Normal            988 mV
+ VDP 1: VP4       R0                Normal            1789 mV
+ VDP 1: VH        R0                Normal            11966 mV
+ VDP 2: VX2       R0                Normal            4990 mV
+ VDP 2: VP1       R0                Normal            1494 mV
+ VDP 2: VP2       R0                Normal            846 mV
+ VDP 2: VP3       R0                Normal            2478 mV
+ VDP 2: VP4       R0                Normal            1201 mV
+ VDP 2: VH        R0                Normal            11972 mV
+ Temp: DPOutlet   R0                Normal            32 Celsius
+ Temp: DP Inlet   R0                Normal            26 Celsius
+ Temp: WOLV Die   R0                Normal            42 Celsius
+ Temp: YODA Die   R0                Normal            43 Celsius
+
+
+asr.core#show license all
+License Store: Primary License Storage
+StoreIndex: 0 	Feature: throughput_10g                    Version: 1.0
+	License Type: Permanent
+	License State: Active, Not in Use
+	License Count: Non-Counted
+	License Priority: Medium
+StoreIndex: 1 	Feature: adventerprise                     Version: 1.0
+	License Type: Permanent
+	License State: Active, In Use
+	License Count: Non-Counted
+	License Priority: Medium
+StoreIndex: 2 	Feature: ipsec                             Version: 1.0
+	License Type: Permanent
+	License State: Active, Not in Use
+	License Count: Non-Counted
+	License Priority: Medium
+License Store: Built-In License Storage
+StoreIndex: 0 	Feature: adventerprise                     Version: 1.0
+	License Type: RightToUse
+	License State: Inactive
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 1 	Feature: advipservices                     Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 2 	Feature: avc                               Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 3 	Feature: fwnat_red                         Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 4 	Feature: ipsec                             Version: 1.0
+	License Type: RightToUse
+	License State: Inactive
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 5 	Feature: lawful_intr                       Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 6 	Feature: lisp                              Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 7 	Feature: otv                               Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 8 	Feature: sw_redundancy                     Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 9 	Feature: throughput_10g                    Version: 1.0
+	License Type: RightToUse
+	License State: Inactive
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 10	Feature: throughput_20g                    Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 11	Feature: throughput_36g                    Version: 1.0
+	License Type: RightToUse
+	License State: Active, In Use
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 12	Feature: vpls                              Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 13	Feature: FoundationSuiteK9                 Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 14	Feature: AdvUCSuiteK9                      Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 15	Feature: appxk9                            Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 16	Feature: securityk9                        Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 17	Feature: uck9                              Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: Non-Counted
+	License Priority: Low
+StoreIndex: 18	Feature: OC12_wan_interface                Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: 0/0  (In-use/Violation)
+	License Priority: Low
+StoreIndex: 19	Feature: OC3_wan_interface                 Version: 1.0
+	License Type: RightToUse
+	License State: Active, Not in Use, EULA accepted
+	License Count: 0/0  (In-use/Violation)
+	License Priority: Low
+
+asr.core#show clock
+*12:01:56.193 BRT Tue Jun 16 2026
+asr.core#exit
